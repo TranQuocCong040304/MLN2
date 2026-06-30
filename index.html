@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STARTUP IDLE — Bộ Mô Phỏng Kinh Tế Tư Bản</title>
+  <meta name="description" content="Bộ mô phỏng kinh tế học chính trị: tư bản tích lũy, thặng dư lao động, vòng lặp sản xuất, và hiệu ứng Shark Tank." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void:     #010109;
+      --bg-base:     #04040f;
+      --bg-card:     #09091a;
+      --bg-elevated: #0e0e22;
+      --purple-500:  #8b5cf6; --purple-400: #a78bfa; --purple-300: #c4b5fd;
+      --blue-500:    #3b82f6; --blue-400:   #60a5fa; --blue-300:   #93c5fd;
+      --cyan-500:    #06b6d4; --cyan-400:   #22d3ee; --cyan-300:   #67e8f9;
+      --emerald-500: #10b981; --emerald-400:#34d399; --emerald-300:#6ee7b7;
+      --amber-500:   #f59e0b; --amber-400:  #fbbf24; --amber-300:  #fcd34d;
+      --rose-500:    #f43f5e; --rose-400:   #fb7185;
+      --text-primary:   rgba(255,255,255,0.94);
+      --text-muted:     rgba(140,130,185,0.55);
+      --text-dim:       rgba(80,72,130,0.35);
+      --font-ui:   'Space Grotesk','Inter',system-ui,sans-serif;
+      --font-mono: 'JetBrains Mono','Fira Code',monospace;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    html,body { min-height:100vh; background:var(--bg-void); color:var(--text-primary); font-family:var(--font-ui); -webkit-font-smoothing:antialiased; }
+    body { overflow-x:hidden; }
+
+    /* Scanline overlay */
+    body::before {
+      content:''; position:fixed; inset:0;
+      background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(139,92,246,0.012) 2px,rgba(139,92,246,0.012) 4px);
+      pointer-events:none; z-index:9000;
+    }
+
+    /* Grid background */
+    .bg-grid {
+      position:fixed; inset:0; z-index:0;
+      background-image:
+        linear-gradient(rgba(139,92,246,0.03) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(139,92,246,0.03) 1px,transparent 1px);
+      background-size:52px 52px;
+    }
+    /* Radial center glow */
+    .bg-glow {
+      position:fixed; inset:0; z-index:0;
+      background: radial-gradient(ellipse 80% 60% at 50% 10%, rgba(139,92,246,0.08) 0%, transparent 70%);
+      pointer-events:none;
+    }
+    canvas.particles { position:fixed; inset:0; z-index:1; opacity:0.35; pointer-events:none; }
+
+    /* ── HEADER ── */
+    header {
+      position:relative; z-index:10;
+      padding: 40px 40px 0;
+      display:flex; flex-direction:column; align-items:center; gap:12px;
+      text-align:center;
+    }
+    .site-badge {
+      display:inline-flex; align-items:center; gap:7px;
+      padding:5px 14px; border-radius:100px;
+      background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.2);
+      font-family:var(--font-mono); font-size:10px; font-weight:700;
+      color:rgba(167,139,250,0.8); letter-spacing:2px; text-transform:uppercase;
+    }
+    .badge-dot {
+      width:6px; height:6px; border-radius:50%;
+      background:var(--purple-400); box-shadow:0 0 6px var(--purple-400);
+      animation:blink 2s ease infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .site-title {
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 900; letter-spacing: -2px; line-height: 1;
+      background: linear-gradient(135deg, var(--purple-300) 0%, var(--cyan-400) 40%, var(--emerald-400) 70%, var(--amber-300) 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 30px rgba(139,92,246,0.3));
+      animation: titlePulse 6s ease infinite;
+    }
+    @keyframes titlePulse { 0%,100%{filter:drop-shadow(0 0 20px rgba(139,92,246,0.3))} 50%{filter:drop-shadow(0 0 50px rgba(139,92,246,0.6))} }
+
+    .site-subtitle {
+      font-family:var(--font-mono); font-size:14px; color:var(--text-muted);
+      max-width:600px; line-height:1.6;
+    }
+    .site-subtitle strong { color:rgba(167,139,250,0.7); }
+
+    /* ── RAINBOW LINE ── */
+    .divider {
+      width:100%; max-width:700px; height:1px; margin:20px auto 0;
+      background: linear-gradient(90deg,
+        transparent 0%, var(--purple-500) 20%, var(--cyan-500) 45%,
+        var(--amber-400) 70%, var(--emerald-500) 88%, transparent 100%);
+      background-size:200% 100%;
+      animation: lineAnim 6s linear infinite;
+    }
+    @keyframes lineAnim { 0%{background-position:0%} 100%{background-position:200%} }
+
+    /* ── GRID OF CARDS ── */
+    .cards-section {
+      position:relative; z-index:10;
+      max-width:1100px; margin:40px auto;
+      padding:0 30px;
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap:20px;
+    }
+
+    .sim-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(139,92,246,0.12);
+      border-radius:20px;
+      padding:28px;
+      display:flex; flex-direction:column; gap:18px;
+      text-decoration:none; color:inherit;
+      transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+      position:relative; overflow:hidden;
+      cursor:pointer;
+    }
+    .sim-card::before {
+      content:''; position:absolute; inset:0; border-radius:20px;
+      opacity:0; transition:opacity 0.35s ease;
+    }
+    .sim-card:hover { transform:translateY(-6px); }
+    .sim-card:hover::before { opacity:1; }
+
+    /* Card color themes */
+    .card-purple::before { background:linear-gradient(135deg,rgba(139,92,246,0.07),rgba(99,102,241,0.04)); }
+    .card-purple:hover   { border-color:rgba(139,92,246,0.4); box-shadow:0 0 40px rgba(139,92,246,0.15), 0 20px 60px rgba(0,0,0,0.5); }
+
+    .card-blue::before   { background:linear-gradient(135deg,rgba(59,130,246,0.07),rgba(6,182,212,0.04)); }
+    .card-blue:hover     { border-color:rgba(59,130,246,0.4);  box-shadow:0 0 40px rgba(59,130,246,0.15),  0 20px 60px rgba(0,0,0,0.5); }
+
+    .card-amber::before  { background:linear-gradient(135deg,rgba(251,191,36,0.07),rgba(249,115,22,0.04)); }
+    .card-amber:hover    { border-color:rgba(251,191,36,0.4);  box-shadow:0 0 40px rgba(251,191,36,0.12),  0 20px 60px rgba(0,0,0,0.5); }
+
+    .card-emerald::before{ background:linear-gradient(135deg,rgba(16,185,129,0.07),rgba(6,182,212,0.04)); }
+    .card-emerald:hover  { border-color:rgba(16,185,129,0.4); box-shadow:0 0 40px rgba(16,185,129,0.12), 0 20px 60px rgba(0,0,0,0.5); }
+
+    .card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+    .card-icon-wrap {
+      width:58px; height:58px; flex-shrink:0;
+      border-radius:14px; border:1px solid; display:flex; align-items:center; justify-content:center;
+      font-size:26px; transition:all 0.3s ease;
+    }
+    .sim-card:hover .card-icon-wrap { transform:scale(1.1) rotate(3deg); }
+
+    .icon-purple  { background:rgba(139,92,246,0.12); border-color:rgba(139,92,246,0.3); }
+    .icon-blue    { background:rgba(59,130,246,0.12);  border-color:rgba(59,130,246,0.3);  }
+    .icon-amber   { background:rgba(251,191,36,0.1);   border-color:rgba(251,191,36,0.25); }
+    .icon-emerald { background:rgba(16,185,129,0.1);   border-color:rgba(16,185,129,0.25); }
+
+    .card-meta { flex:1; }
+    .card-num {
+      font-family:var(--font-mono); font-size:9px; color:var(--text-dim);
+      letter-spacing:2px; text-transform:uppercase; margin-bottom:4px;
+    }
+    .card-title {
+      font-size:18px; font-weight:800; letter-spacing:-0.3px;
+      line-height:1.15; margin-bottom:4px;
+    }
+    .card-en { font-family:var(--font-mono); font-size:10px; color:var(--text-dim); }
+
+    .card-badge {
+      font-family:var(--font-mono); font-size:9px; font-weight:700;
+      padding:4px 10px; border-radius:100px; border:1px solid; flex-shrink:0;
+      align-self:flex-start;
+    }
+    .badge-purple  { color:var(--purple-400); background:rgba(139,92,246,0.1); border-color:rgba(139,92,246,0.25); }
+    .badge-blue    { color:var(--blue-400);   background:rgba(59,130,246,0.1);  border-color:rgba(59,130,246,0.25); }
+    .badge-amber   { color:var(--amber-400);  background:rgba(251,191,36,0.08); border-color:rgba(251,191,36,0.22); }
+    .badge-emerald { color:var(--emerald-400);background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.22); }
+
+    .card-desc {
+      font-size:13px; color:var(--text-muted); line-height:1.65;
+    }
+    .card-desc strong { color:rgba(210,200,255,0.7); }
+
+    .card-tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag {
+      font-family:var(--font-mono); font-size:9.5px;
+      padding:3px 9px; border-radius:100px;
+      background:rgba(139,92,246,0.07); border:1px solid rgba(139,92,246,0.12);
+      color:rgba(140,130,185,0.55);
+    }
+
+    .card-cta {
+      display:flex; align-items:center; justify-content:space-between;
+      padding-top:12px; border-top:1px solid rgba(139,92,246,0.07);
+    }
+    .cta-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:9px 18px; border-radius:10px; border:1px solid;
+      font-family:var(--font-mono); font-size:11px; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.5px;
+      transition:all 0.25s ease; text-decoration:none;
+    }
+    .cta-purple  { color:var(--purple-300); background:rgba(139,92,246,0.1); border-color:rgba(139,92,246,0.3); }
+    .cta-purple:hover  { background:rgba(139,92,246,0.2); box-shadow:0 0 20px rgba(139,92,246,0.3); }
+    .cta-blue    { color:var(--blue-300);   background:rgba(59,130,246,0.1);  border-color:rgba(59,130,246,0.3); }
+    .cta-blue:hover    { background:rgba(59,130,246,0.2);  box-shadow:0 0 20px rgba(59,130,246,0.3); }
+    .cta-amber   { color:var(--amber-300);  background:rgba(251,191,36,0.08); border-color:rgba(251,191,36,0.25); }
+    .cta-amber:hover   { background:rgba(251,191,36,0.15); box-shadow:0 0 20px rgba(251,191,36,0.2); }
+    .cta-emerald { color:var(--emerald-400);background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.25); }
+    .cta-emerald:hover { background:rgba(16,185,129,0.15);box-shadow:0 0 20px rgba(16,185,129,0.2); }
+
+    .cta-arrow { font-size:16px; transition:transform 0.2s ease; }
+    .sim-card:hover .cta-arrow { transform:translateX(4px); }
+
+    .cta-concept {
+      font-family:var(--font-mono); font-size:9px; color:var(--text-dim);
+      text-align:right;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position:relative; z-index:10;
+      text-align:center; padding:40px 20px;
+      border-top:1px solid rgba(139,92,246,0.07);
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+    }
+    .footer-logo { font-size:26px; }
+    .footer-title { font-size:14px; font-weight:700; color:rgba(167,139,250,0.5); letter-spacing:3px; font-family:var(--font-mono); text-transform:uppercase; }
+    .footer-sub   { font-family:var(--font-mono); font-size:10px; color:var(--text-dim); }
+    .footer-credits { font-family:var(--font-mono); font-size:9.5px; color:rgba(80,72,130,0.35); margin-top:8px; }
+
+    /* Animate cards in on load */
+    .sim-card { opacity:0; transform:translateY(24px); animation:cardIn 0.6s cubic-bezier(0.34,1.2,0.64,1) forwards; }
+    .sim-card:nth-child(1) { animation-delay:0.1s; }
+    .sim-card:nth-child(2) { animation-delay:0.2s; }
+    .sim-card:nth-child(3) { animation-delay:0.3s; }
+    .sim-card:nth-child(4) { animation-delay:0.4s; }
+    @keyframes cardIn { to{opacity:1;transform:translateY(0)} }
+
+    /* Stats strip */
+    .stats-strip {
+      position:relative; z-index:10;
+      max-width:1100px; margin:0 auto 10px;
+      padding:0 30px;
+      display:flex; gap:12px;
+    }
+    .strip-stat {
+      flex:1; padding:14px 16px;
+      background:var(--bg-card); border:1px solid rgba(139,92,246,0.1);
+      border-radius:12px; display:flex; flex-direction:column; gap:3px;
+      text-align:center;
+    }
+    .strip-val { font-family:var(--font-mono); font-size:22px; font-weight:700; color:var(--purple-300); text-shadow:0 0 14px rgba(139,92,246,0.5); }
+    .strip-lbl { font-family:var(--font-mono); font-size:9px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; }
+
+    @media (max-width:700px) {
+      .cards-section { grid-template-columns:1fr; padding:0 16px; }
+      .stats-strip { flex-wrap:wrap; padding:0 16px; }
+      .site-title { font-size:36px; }
+      header { padding:30px 20px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <canvas class="particles" id="particles"></canvas>
+
+  <header>
+    <div class="site-badge">
+      <span class="badge-dot"></span>
+      STARTUP IDLE · BỘ MÔ PHỎNG KINH TẾ · v1.0
+    </div>
+    <h1 class="site-title">STARTUP IDLE</h1>
+    <p class="site-sub" style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:rgba(167,139,250,0.6);letter-spacing:1px;">VÒNG LẶP TƯ BẢN</p>
+    <p class="site-subtitle">
+      Bộ công cụ mô phỏng <strong>kinh tế học chính trị</strong> — tư bản tích lũy,
+      thặng dư lao động, năng suất xã hội và vòng lặp sản xuất.
+      Được xây dựng trên nền tảng D3.js + vanilla JavaScript.
+    </p>
+    <div class="divider"></div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-strip">
+    <div class="strip-stat"><div class="strip-val" style="color:var(--purple-300);text-shadow:0 0 14px rgba(139,92,246,.5)">4</div><div class="strip-lbl">Bộ Mô Phỏng</div></div>
+    <div class="strip-stat"><div class="strip-val" style="color:var(--cyan-300);text-shadow:0 0 14px rgba(6,182,212,.5)">D3.js</div><div class="strip-lbl">Biểu Đồ Thực</div></div>
+    <div class="strip-stat"><div class="strip-val" style="color:var(--emerald-400);text-shadow:0 0 14px rgba(16,185,129,.5)">∞</div><div class="strip-lbl">Tham Số Slider</div></div>
+    <div class="strip-stat"><div class="strip-val" style="color:var(--amber-300);text-shadow:0 0 14px rgba(251,191,36,.4)">Free</div><div class="strip-lbl">Mở Rộng</div></div>
+  </div>
+
+  <!-- Cards -->
+  <div class="cards-section">
+
+    <!-- Card 1: Startup Idle -->
+    <a class="sim-card card-purple" href="startup.html">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-purple">🔄</div>
+        <div class="card-meta">
+          <div class="card-num">MODULE 01</div>
+          <div class="card-title" style="color:var(--purple-300)">STARTUP IDLE<br>VÒNG LẶP TƯ BẢN</div>
+          <div class="card-en">Capital Reproduction Loop Simulator</div>
+        </div>
+        <div class="card-badge badge-purple">IDLE GAME</div>
+      </div>
+      <p class="card-desc">
+        Mô phỏng <strong>tái sản xuất tư bản</strong> — vòng lặp G → H → G' với hai lựa chọn:
+        tích lũy tái đầu tư (tái sản xuất mở rộng) hoặc tiêu xài (tái sản xuất giản đơn).
+        Thu nhập/phút tự động tăng theo từng chu kỳ.
+      </p>
+      <div class="card-tags">
+        <span class="tag">Tái sản xuất</span>
+        <span class="tag">Vốn G→G'</span>
+        <span class="tag">Idle clicker</span>
+        <span class="tag">Marx Vol.II</span>
+      </div>
+      <div class="card-cta">
+        <a href="startup.html" class="cta-btn cta-purple">Mở Simulator <span class="cta-arrow">→</span></a>
+        <div class="cta-concept">Tái sản xuất mở rộng vs giản đơn</div>
+      </div>
+    </a>
+
+    <!-- Card 2: HR Máy Vắt Chanh -->
+    <a class="sim-card card-amber" href="hr.html">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-amber">🍋</div>
+        <div class="card-meta">
+          <div class="card-num">MODULE 02</div>
+          <div class="card-title" style="color:var(--amber-300)">MÁY VẮT CHANH 4.0<br>HR MANAGEMENT</div>
+          <div class="card-en">Labor Exploitation Parameter Simulator</div>
+        </div>
+        <div class="card-badge badge-amber">SLIDER SIM</div>
+      </div>
+      <p class="card-desc">
+        Điều chỉnh <strong>tiền lương, giờ OT, KPI cường độ</strong> bằng slider.
+        Biểu đồ D3 thời gian thực so sánh "Vốn Tích Lũy" vs "Vốn Bù Đắp" (V).
+        Burnout Rate cảnh báo khi chế độ khai thác đạt cực đại.
+      </p>
+      <div class="card-tags">
+        <span class="tag">Thặng dư m</span>
+        <span class="tag">OT không lương</span>
+        <span class="tag">Burnout Rate</span>
+        <span class="tag">Marx Vol.I, Ch.8</span>
+      </div>
+      <div class="card-cta">
+        <a href="hr.html" class="cta-btn cta-amber">Mở Simulator <span class="cta-arrow">→</span></a>
+        <div class="cta-concept">Tỷ suất thặng dư m' = m/v</div>
+      </div>
+    </a>
+
+    <!-- Card 3: Server Lifecycle -->
+    <a class="sim-card card-emerald" href="server.html">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-emerald">🖥️</div>
+        <div class="card-meta">
+          <div class="card-num">MODULE 03</div>
+          <div class="card-title" style="color:var(--emerald-400)">SERVER LIFECYCLE<br>PHỤC VỤ KHÔNG CÔNG</div>
+          <div class="card-en">Fixed Capital Depreciation & Free Service Simulator</div>
+        </div>
+        <div class="card-badge badge-emerald">TIMELINE</div>
+      </div>
+      <p class="card-desc">
+        Timeline khấu hao server 10 năm — sau năm 5, server
+        <strong>"phục vụ không công"</strong> (C=0 nhưng vẫn sinh m).
+        Cục tích lũy phình to dần qua từng năm với D3 sparklines.
+      </p>
+      <div class="card-tags">
+        <span class="tag">Tư bản cố định C</span>
+        <span class="tag">Khấu hao</span>
+        <span class="tag">Timeline grid</span>
+        <span class="tag">Marx Vol.II, Ch.8</span>
+      </div>
+      <div class="card-cta">
+        <a href="server.html" class="cta-btn cta-emerald">Mở Simulator <span class="cta-arrow">→</span></a>
+        <div class="cta-concept">C khấu hao → C=0 → m∞</div>
+      </div>
+    </a>
+
+    <!-- Card 4: Shark Tank -->
+    <a class="sim-card card-blue" href="shark.html">
+      <div class="card-top">
+        <div class="card-icon-wrap icon-blue">🦈</div>
+        <div class="card-meta">
+          <div class="card-num">MODULE 04</div>
+          <div class="card-title" style="color:var(--blue-300)">HIỆU ỨNG SHARK TANK<br>TIỀN ĐẺ RA TIỀN</div>
+          <div class="card-en">Compound Capital Accumulation Simulator</div>
+        </div>
+        <div class="card-badge badge-blue">D3 CHART</div>
+      </div>
+      <p class="card-desc">
+        Biểu đồ D3.js multi-line: <strong>Công ty A (100Tr)</strong> vs <strong>Công ty B (10Tỷ)</strong>
+        tăng trưởng lũy kế theo lãi kép. Vùng tô màu giữa hai đường là
+        "khoảng cách tư bản" — ngày càng doãng rộng theo cấp số nhân.
+      </p>
+      <div class="card-tags">
+        <span class="tag">Lãi kép</span>
+        <span class="tag">Khoảng cách tích lũy</span>
+        <span class="tag">Multi-line D3</span>
+        <span class="tag">K₀ × (1+r)ⁿ</span>
+      </div>
+      <div class="card-cta">
+        <a href="shark.html" class="cta-btn cta-blue">Mở Simulator <span class="cta-arrow">→</span></a>
+        <div class="cta-concept">Vốn lớn → m tuyệt đối lớn hơn mãi</div>
+      </div>
+    </a>
+
+    <!-- Card 5: Matrix Giá Cả (full width) -->
+    <a class="sim-card card-purple" href="matrix.html" style="grid-column:1/-1; flex-direction:row; align-items:flex-start; gap:28px;">
+      <div style="display:flex;flex-direction:column;gap:18px;flex:1">
+        <div class="card-top" style="margin-bottom:0">
+          <div class="card-icon-wrap icon-purple" style="font-size:30px;width:64px;height:64px">⚡</div>
+          <div class="card-meta">
+            <div class="card-num">MODULE 05 · FEATURED</div>
+            <div class="card-title" style="color:var(--cyan-300);font-size:20px">MA TRẬN GIÁ CẢ & TIỀN LƯƠNG<br>NĂNG SUẤT XÃ HỘI</div>
+            <div class="card-en">Relative Surplus Value · Social Productivity Cascade</div>
+          </div>
+          <div class="card-badge" style="color:var(--cyan-400);background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.25);">CASCADE</div>
+        </div>
+        <p class="card-desc">
+          Nhấn nút <strong>NÂNG CẤP CÔNG NGHỆ XÃ HỘI</strong> để kích hoạt chuỗi hiệu ứng dây chuyền 4 bước:
+          Giá tiêu dùng giảm → V tối thiểu giảm → Chủ tư bản hạ lương → Quỹ tích lũy bùng nổ.
+          Ma trận 6 nhóm hàng hóa thiết yếu cập nhật real-time.
+        </p>
+        <div class="card-tags">
+          <span class="tag">Thặng dư tương đối</span>
+          <span class="tag">Năng suất xã hội</span>
+          <span class="tag">Cascade animation</span>
+          <span class="tag">Price matrix</span>
+          <span class="tag">Marx Vol.I, Ch.12</span>
+        </div>
+        <div class="card-cta">
+          <a href="matrix.html" class="cta-btn" style="color:var(--cyan-300);background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.3);">
+            Mở Simulator <span class="cta-arrow">→</span>
+          </a>
+          <div class="cta-concept">Tăng NS → ↓V → ↑m · Das Kapital Vol.I Ch.12</div>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <footer>
+    <div class="footer-logo">⚙️</div>
+    <div class="footer-title">STARTUP IDLE · VÒNG LẶP TƯ BẢN</div>
+    <div class="footer-sub">Mô phỏng kinh tế học chính trị · Tư bản tích lũy · Marx · Das Kapital</div>
+    <div class="footer-credits">Built with D3.js · Vanilla JS · Space Grotesk · JetBrains Mono</div>
+  </footer>
+
+  <script>
+    // Particles
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+    resize(); window.addEventListener('resize', resize);
+    const pts = Array.from({length:55}, () => ({
+      x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+      r:Math.random()*1.5+0.3, vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25,
+      alpha:Math.random()*.22+.04,
+      color:['139,92,246','59,130,246','6,182,212','16,185,129','251,191,36'][Math.floor(Math.random()*5)],
+    }));
+    (function anim() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pts.forEach(p => {
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0)p.x=canvas.width; if(p.x>canvas.width)p.x=0;
+        if(p.y<0)p.y=canvas.height; if(p.y>canvas.height)p.y=0;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${p.color},${p.alpha})`; ctx.fill();
+      });
+      requestAnimationFrame(anim);
+    })();
+  </script>
+</body>
+</html>

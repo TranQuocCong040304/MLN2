@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MÔ PHỎNG HIỆU ỨNG SHARK TANK: TIỀN ĐẺ RA TIỀN — Mô phỏng tích lũy tư bản lũy kế." />
+  <title>HIỆU ỨNG SHARK TANK: TIỀN ĐẺ RA TIỀN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shark.css" />
+  <!-- Nav back button -->
+  <style>
+    .nav-back {
+      position: fixed; top: 10px; left: 10px; z-index: 10000;
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      background: rgba(8,8,24,0.9); border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 8px; text-decoration: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: rgba(167,139,250,0.8);
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+    .nav-back:hover { border-color: rgba(139,92,246,0.6); color: #c4b5fd; transform: translateX(-2px); }
+  </style>
+</head>
+<body>
+  <a href="index.html" class="nav-back">← Trang chủ</a>
+  <canvas id="particle-canvas" class="particle-canvas"></canvas>
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo" id="brand-logo">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <path d="M6 28 Q10 8 18 10 Q22 11 24 8 L32 28 Z" fill="none" stroke="url(#sharkGr)" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M6 28 L34 28" stroke="url(#sharkGr)" stroke-width="1.5" opacity="0.4"/>
+          <path d="M8 26 Q14 24 20 18 Q26 12 32 4" stroke="url(#sharkGr2)" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <circle cx="32" cy="4" r="2.5" fill="#22d3ee" style="filter:drop-shadow(0 0 4px #22d3ee)"/>
+          <defs>
+            <linearGradient id="sharkGr" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient>
+            <linearGradient id="sharkGr2" x1="0" y1="30" x2="40" y2="0"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="brand-block">
+        <div class="brand-eye">CAPITAL ACCUMULATION SIMULATOR · COMPOUND GROWTH ENGINE</div>
+        <h1 class="brand-title">
+          <span class="bt-prefix">MÔ PHỎNG</span>
+          <span class="bt-em">HIỆU ỨNG SHARK TANK:</span>
+          <span class="bt-tag">TIỀN ĐẺ RA TIỀN</span>
+        </h1>
+        <div class="brand-sub">Tư bản lũy kế · Khoảng cách tích lũy · Marx + Compounding Growth Effect</div>
+      </div>
+    </div>
+    <div class="header-cards">
+      <div class="hcard" id="hcard-1"><div class="hcard-icon hci-purple"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div><div class="hcard-body"><div class="hcard-label">TỔNG QUY MÔ TÍCH LŨY LỚN NHẤT <span>PEAK ACCUMULATION</span></div><div class="hcard-val neon-purple" id="hv-peak">100 Tỷ VND</div><div class="hcard-sub"><span class="hs-badge hs-purple" id="hv-peak-badge">▲ Công ty B</span><span class="hs-note" id="hv-peak-note">Sau 10 năm</span></div></div></div>
+      <div class="hcard" id="hcard-2"><div class="hcard-icon hci-blue"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><div class="hcard-body"><div class="hcard-label">CÔNG TY LỚN NHẤT <span>LARGEST ENTITY</span></div><div class="hcard-val neon-blue" id="hv-top">Công ty B</div><div class="hcard-sub"><span class="hs-badge hs-blue" id="hv-top-cap">Vốn 10 Tỷ</span><span class="hs-note" id="hv-top-note">Ban đầu</span></div></div></div>
+      <div class="hcard" id="hcard-3"><div class="hcard-icon hci-amber"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="hcard-body"><div class="hcard-label">TỶ SUẤT SINH LỜI TRUNG BÌNH <span>AVG PROFIT RATE m'</span></div><div class="hcard-val neon-amber" id="hv-rate">20%</div><div class="hcard-sub"><span class="hs-badge hs-amber">Hàng năm</span><span class="hs-note" id="hv-rate-note">m' = m / v</span></div></div></div>
+      <div class="hcard" id="hcard-4"><div class="hcard-icon hci-emerald"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="hcard-body"><div class="hcard-label">TỶ LỆ TÍCH LŨY TRUNG BÌNH <span>AVG REINVESTMENT RATE</span></div><div class="hcard-val neon-emerald" id="hv-accum">50%</div><div class="hcard-sub"><span class="hs-badge hs-emerald">m tái đầu tư</span><span class="hs-note" id="hv-accum-note">50% lợi nhuận → tái đầu tư</span></div></div></div>
+    </div>
+    <div class="header-right-meta"><div class="hm-live"><span class="hm-dot"></span>SIM</div><div class="hm-clock" id="hm-clock">--:--:--</div><div class="hm-ratio-box"><div class="hmr-label">B÷A</div><div class="hmr-val neon-blue" id="hm-ratio">100×</div></div></div>
+  </header>
+  <main class="app-main">
+    <aside class="sliders-aside" id="sliders-aside">
+      <div class="sa-title">BẢNG THAM SỐ MÔ PHỎNG<span>Simulation Parameter Control</span></div>
+      <div class="sl-block sl-purple" id="slb-a"><div class="slb-head"><div class="slb-left"><div class="slb-dot slb-dot-purple"></div><div><div class="slb-name">Vốn Công Ty A</div><div class="slb-sub">Doanh nghiệp nhỏ</div></div></div><div class="slb-readout rd-purple"><span class="rd-val" id="rd-a">100</span><span class="rd-unit">Tr VND</span></div></div><div class="slb-track-row"><span class="sl-bound">10Tr</span><div class="slider-wrap sw-purple"><input type="range" class="sl-input" id="sl-a" min="10" max="5000" step="10" value="100" oninput="onSliderChange()"/><div class="sl-fill" id="slf-a"></div></div><span class="sl-bound">5Tỷ</span></div><div class="slb-impact"><span class="si-label">Cuối kỳ:</span><span class="si-val si-purple" id="si-a-end">—</span></div></div>
+      <div class="sl-block sl-blue" id="slb-b"><div class="slb-head"><div class="slb-left"><div class="slb-dot slb-dot-blue"></div><div><div class="slb-name">Vốn Công Ty B</div><div class="slb-sub">Doanh nghiệp lớn</div></div></div><div class="slb-readout rd-blue"><span class="rd-val" id="rd-b">10.000</span><span class="rd-unit">Tr VND</span></div></div><div class="slb-track-row"><span class="sl-bound">100Tr</span><div class="slider-wrap sw-blue"><input type="range" class="sl-input" id="sl-b" min="100" max="100000" step="100" value="10000" oninput="onSliderChange()"/><div class="sl-fill" id="slf-b"></div></div><span class="sl-bound">100Tỷ</span></div><div class="slb-impact"><span class="si-label">Cuối kỳ:</span><span class="si-val si-blue" id="si-b-end">—</span></div></div>
+      <div class="sl-block sl-amber" id="slb-rate"><div class="slb-head"><div class="slb-left"><div class="slb-dot slb-dot-amber"></div><div><div class="slb-name">Tỷ Suất Lợi Nhuận m'</div><div class="slb-sub">Profit rate per year</div></div></div><div class="slb-readout rd-amber"><span class="rd-val" id="rd-rate">20</span><span class="rd-unit">%</span></div></div><div class="slb-track-row"><span class="sl-bound">5%</span><div class="slider-wrap sw-amber"><input type="range" class="sl-input" id="sl-rate" min="5" max="50" step="1" value="20" oninput="onSliderChange()"/><div class="sl-fill" id="slf-rate"></div></div><span class="sl-bound">50%</span></div><div class="slb-impact"><span class="si-label">Tốc độ nhân đôi:</span><span class="si-val si-amber" id="si-double">—</span></div></div>
+      <div class="sl-block sl-emerald" id="slb-accum"><div class="slb-head"><div class="slb-left"><div class="slb-dot slb-dot-emerald"></div><div><div class="slb-name">Tỷ Lệ Tích Lũy</div><div class="slb-sub">Reinvestment rate</div></div></div><div class="slb-readout rd-emerald"><span class="rd-val" id="rd-accum">50</span><span class="rd-unit">%</span></div></div><div class="slb-track-row"><span class="sl-bound">0%</span><div class="slider-wrap sw-emerald"><input type="range" class="sl-input" id="sl-accum" min="0" max="100" step="5" value="50" oninput="onSliderChange()"/><div class="sl-fill" id="slf-accum"></div></div><span class="sl-bound">100%</span></div><div class="slb-impact"><span class="si-label">Hiệu lực lãi kép:</span><span class="si-val si-emerald" id="si-compound">—</span></div></div>
+      <div class="sl-block sl-red" id="slb-years"><div class="slb-head"><div class="slb-left"><div class="slb-dot slb-dot-red"></div><div><div class="slb-name">Thời Gian Mô Phỏng</div><div class="slb-sub">Simulation horizon</div></div></div><div class="slb-readout rd-red"><span class="rd-val" id="rd-years">10</span><span class="rd-unit">Năm</span></div></div><div class="slb-track-row"><span class="sl-bound">1</span><div class="slider-wrap sw-red"><input type="range" class="sl-input" id="sl-years" min="1" max="30" step="1" value="10" oninput="onSliderChange()"/><div class="sl-fill" id="slf-years"></div></div><span class="sl-bound">30 Năm</span></div><div class="slb-impact"><span class="si-label">Khoảng cách B÷A:</span><span class="si-val si-red" id="si-gap">—</span></div></div>
+      <div class="eq-box"><div class="eq-title">PHƯƠNG TRÌNH TÍCH LŨY <span>Accumulation Formula</span></div><div class="eq-formula-main"><span class="ef-var ef-c">K</span><span class="ef-sub-label">n</span><span class="ef-op">=</span><span class="ef-var ef-k">K</span><span class="ef-sub-label">0</span><span class="ef-op">×</span><span class="ef-paren">(</span><span class="ef-num">1</span><span class="ef-op">+</span><span class="ef-var ef-r">r</span><span class="ef-paren">)</span><span class="ef-sup">n</span></div><div class="eq-where"><div class="eqw-row"><span>r</span><span>=</span><span class="neon-amber" id="eq-r">m' × α = 10%</span></div><div class="eqw-row"><span>K₀(A)</span><span>=</span><span class="neon-purple" id="eq-ka">100 Tr</span></div><div class="eqw-row"><span>K₀(B)</span><span>=</span><span class="neon-blue" id="eq-kb">10 Tỷ</span></div><div class="eqw-row eqw-highlight"><span>K(A)/K(B)</span><span>=</span><span class="neon-blue" id="eq-ratio">100×</span></div></div></div>
+      <div class="mini-table-wrap"><div class="mt-title">BẢNG SO SÁNH TỪNG NĂM <span>Yearly Comparison</span></div><div class="mini-table-scroll"><table class="mini-table" id="mini-table"><thead><tr><th>Năm</th><th class="col-a">Công ty A</th><th class="col-b">Công ty B</th><th class="col-ratio">B÷A</th></tr></thead><tbody id="mini-table-body"></tbody></table></div></div>
+    </aside>
+    <div class="chart-main" id="chart-main">
+      <div class="cm-header"><div class="cm-title-block"><div class="cm-eyebrow">D3.JS LIVE SIMULATION</div><h2 class="cm-title">MÔ PHỎNG TĂNG TRƯỞNG LŨY KẾ <span>(m)</span></h2><div class="cm-sub">Compound Capital Accumulation · Khoảng cách tư bản tích lũy</div></div><div class="cm-legend"><div class="cml-item"><div class="cml-line cml-purple"></div><span>Công ty A (nhỏ)</span></div><div class="cml-item"><div class="cml-line cml-blue"></div><span>Công ty B (lớn)</span></div><div class="cml-item"><div class="cml-swatch cml-gap"></div><span>Khoảng cách tích lũy</span></div></div><div class="cm-scale-toggle"><button class="sct-btn active" id="btn-linear" onclick="setScale('linear')">Linear</button><button class="sct-btn" id="btn-log" onclick="setScale('log')">Log</button></div></div>
+      <div class="chart-svg-wrap" id="chart-svg-wrap"><svg id="main-chart"></svg></div>
+      <div class="milestone-row" id="milestone-row"></div>
+    </div>
+    <aside class="terminal-panel" id="terminal-panel">
+      <div class="terminal-header"><div class="tdots"><span class="tdot tdot-r"></span><span class="tdot tdot-y"></span><span class="tdot tdot-g"></span></div><div class="term-title-wrap"><div class="term-title">SHARK_TANK_TERMINAL</div><div class="term-sub">Nhật ký mô phỏng · Simulation Log</div></div><button class="term-clr" id="term-clr">CLR</button></div>
+      <div class="term-body" id="term-body"><div class="term-output" id="term-output"></div><div class="term-input-row"><span class="term-prompt">shark@sim:~$</span><input type="text" class="term-input" id="term-input" placeholder="nhập lệnh..." autocomplete="off" spellcheck="false"/></div></div>
+      <div class="term-stats"><div class="ts-item"><div class="ts-lbl">A CUỐI KỲ</div><div class="ts-val neon-purple" id="ts-a">—</div></div><div class="ts-div"></div><div class="ts-item"><div class="ts-lbl">B CUỐI KỲ</div><div class="ts-val neon-blue" id="ts-b">—</div></div><div class="ts-div"></div><div class="ts-item"><div class="ts-lbl">B÷A</div><div class="ts-val neon-amber" id="ts-ratio">—</div></div></div>
+      <div class="term-footer"><span class="tf-i"><span class="tfd" style="background:var(--blue-400);box-shadow:0 0 5px var(--blue-400)"></span>SHARK SIM</span><span class="tf-i">TICK <strong id="tf-tick">0</strong></span><span class="tf-i">Δ <strong id="tf-gap">—</strong></span></div>
+    </aside>
+  </main>
+  <div class="toast-layer" id="toast-layer"></div>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="shark.js"></script>
+</body>
+</html>

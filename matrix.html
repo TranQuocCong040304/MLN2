@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MA TRẬN GIÁ CẢ & TIỀN LƯƠNG: NĂNG SUẤT XÃ HỘI — Mô phỏng thặng dư tương đối, năng suất lao động và tác động dây chuyền lên tiền lương." />
+  <title>MA TRẬN GIÁ CẢ & TIỀN LƯƠNG: NĂNG SUẤT XÃ HỘI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="matrix.css" />
+</head>
+<body>
+
+  <canvas id="particle-canvas" class="particle-canvas"></canvas>
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header class="app-header">
+
+    <div class="header-brand">
+      <div class="brand-logo" id="brand-logo">
+        <!-- Gear/matrix icon -->
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect x="4" y="4" width="14" height="14" rx="2" fill="none" stroke="url(#mgr1)" stroke-width="1.4"/>
+          <rect x="22" y="4" width="14" height="14" rx="2" fill="none" stroke="url(#mgr2)" stroke-width="1.4"/>
+          <rect x="4" y="22" width="14" height="14" rx="2" fill="none" stroke="url(#mgr2)" stroke-width="1.4"/>
+          <rect x="22" y="22" width="14" height="14" rx="2" fill="url(#mgr3)" opacity="0.3" stroke="url(#mgr1)" stroke-width="1.6"/>
+          <!-- Arrows between cells -->
+          <path d="M18 11 L22 11" stroke="rgba(251,191,36,0.5)" stroke-width="1.2" marker-end="url(#arr)"/>
+          <path d="M11 18 L11 22" stroke="rgba(251,191,36,0.5)" stroke-width="1.2"/>
+          <path d="M29 18 L29 22" stroke="rgba(52,211,153,0.6)" stroke-width="1.4"/>
+          <!-- Glow dot on accumulation cell -->
+          <circle cx="29" cy="29" r="3" fill="#34d399" style="filter:drop-shadow(0 0 4px #34d399)"/>
+          <defs>
+            <linearGradient id="mgr1" x1="0" y1="0" x2="40" y2="0"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>
+            <linearGradient id="mgr2" x1="0" y1="0" x2="40" y2="0"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f97316"/></linearGradient>
+            <linearGradient id="mgr3" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="brand-block">
+        <div class="brand-eye">RELATIVE SURPLUS VALUE ENGINE · SOCIAL PRODUCTIVITY SIMULATOR</div>
+        <h1 class="brand-title">
+          <span class="bt-matrix">MA TRẬN GIÁ CẢ</span>
+          <span class="bt-sep">&amp;</span>
+          <span class="bt-wage">TIỀN LƯƠNG:</span>
+          <span class="bt-ns">NĂNG SUẤT XÃ HỘI</span>
+        </h1>
+        <div class="brand-sub">Thặng dư tương đối · Năng suất · Giá trị sức lao động · Marx, Das Kapital Vol. I, Ch. 12</div>
+      </div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="header-cards">
+
+      <div class="hcard" id="hcard-ns">
+        <div class="hcard-icon hci-cyan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="hcard-body">
+          <div class="hcard-label">TỔNG NĂNG SUẤT XÃ HỘI <span>SOCIAL PRODUCTIVITY</span></div>
+          <div class="hcard-val neon-cyan" id="hv-ns">150%</div>
+          <div class="hcard-sub">
+            <span class="hs-badge hs-cyan hs-pulse" id="hv-ns-badge">▲ ĐANG TĂNG</span>
+            <span class="hs-note" id="hv-ns-note">×1.5 so với cơ sở</span>
+          </div>
+        </div>
+        <!-- Productivity bar -->
+        <div class="hcard-pbar">
+          <div class="hpb-fill hpb-cyan" id="hpb-ns" style="width:75%"></div>
+        </div>
+      </div>
+
+      <div class="hcard" id="hcard-v">
+        <div class="hcard-icon hci-amber">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="hcard-body">
+          <div class="hcard-label">CHI PHÍ SINH HOẠT TỐI THIỂU <span>V</span></div>
+          <div class="hcard-val neon-amber" id="hv-v">4.000 VND</div>
+          <div class="hcard-sub">
+            <span class="hs-badge hs-amber">/ Ngày</span>
+            <span class="hs-note" id="hv-v-note">Giỏ hàng hóa cần thiết</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hcard" id="hcard-vprime">
+        <div class="hcard-icon hci-purple">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="hcard-body">
+          <div class="hcard-label">TIỀN LƯƠNG TRẢ CHO CN <span>V'</span></div>
+          <div class="hcard-val neon-purple" id="hv-vprime">4.100 VND</div>
+          <div class="hcard-sub">
+            <span class="hs-badge hs-purple">/ Ngày</span>
+            <span class="hs-note" id="hv-vprime-note">V' ≈ V + biên độ nhỏ</span>
+          </div>
+        </div>
+        <!-- V vs V' indicator -->
+        <div class="vcompare" id="vcompare">
+          <div class="vc-bar vc-v" id="vc-v" style="width:50%">V</div>
+          <div class="vc-bar vc-vprime" id="vc-vprime" style="width:51%">V'</div>
+        </div>
+      </div>
+
+      <div class="hcard hcard-surplus" id="hcard-surplus">
+        <div class="hcard-icon hci-emerald">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="hcard-body">
+          <div class="hcard-label">TỶ SUẤT THẶNG DƯ <span>m'</span></div>
+          <div class="hcard-val neon-emerald" id="hv-mprime">180%</div>
+          <div class="hcard-sub">
+            <span class="hs-badge hs-emerald hs-pulse" id="hv-mprime-badge">🔥 CAO</span>
+            <span class="hs-note" id="hv-mprime-note">m = <span id="hv-m-val">7.200</span> VND</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /header-cards -->
+
+    <div class="header-meta">
+      <div class="hm-live"><span class="hm-dot hm-dot-emerald"></span>SIM</div>
+      <div class="hm-clock" id="hm-clock">--:--:--</div>
+      <div class="hm-gen">
+        <div class="hmg-label">NÂNG CẤP LẦN</div>
+        <div class="hmg-val neon-cyan" id="hm-gen">0</div>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <main class="app-main">
+
+    <!-- ═══ LEFT: CONTROL PANEL ═══ -->
+    <aside class="control-aside" id="control-aside">
+
+      <div class="ca-title">
+        BẢNG ĐIỀU KHIỂN NĂNG SUẤT
+        <span>Productivity Control Panel</span>
+      </div>
+
+      <!-- MAIN UPGRADE BUTTON -->
+      <div class="upgrade-section" id="upgrade-section">
+        <button class="upgrade-btn" id="upgrade-btn" onclick="triggerUpgrade()">
+          <div class="upg-icon" id="upg-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </div>
+          <div class="upg-text">
+            <div class="upg-title">NÂNG CẤP CÔNG NGHỆ XÃ HỘI</div>
+            <div class="upg-sub">Social Technology Upgrade · Trigger cascade effect</div>
+          </div>
+          <div class="upg-badge" id="upg-badge">READY</div>
+        </button>
+
+        <!-- Progress bar for upgrade animation -->
+        <div class="upg-progress-wrap" id="upg-progress-wrap">
+          <div class="upg-progress-bar" id="upg-progress-bar"></div>
+          <div class="upg-progress-label" id="upg-progress-label">Đang nâng cấp công nghệ...</div>
+        </div>
+      </div>
+
+      <!-- Slider controls -->
+      <div class="slider-stack" id="slider-stack">
+
+        <div class="sl-block sl-cyan">
+          <div class="slb-row">
+            <div class="slb-info">
+              <div class="slb-dot dot-cyan"></div>
+              <div>
+                <div class="slb-name">Mức Năng Suất Xã Hội</div>
+                <div class="slb-sub">Social productivity index</div>
+              </div>
+            </div>
+            <div class="slb-rd rd-cyan"><span id="rd-ns">150</span><span class="rd-unit">%</span></div>
+          </div>
+          <div class="slb-track">
+            <span class="sl-b">50%</span>
+            <div class="sl-wrap sw-cyan">
+              <input type="range" class="sl-input" id="sl-ns" min="50" max="500" step="10" value="150" oninput="onParamChange()"/>
+              <div class="sl-fill sf-cyan" id="sf-ns"></div>
+            </div>
+            <span class="sl-b">500%</span>
+          </div>
+        </div>
+
+        <div class="sl-block sl-amber">
+          <div class="slb-row">
+            <div class="slb-info">
+              <div class="slb-dot dot-amber"></div>
+              <div>
+                <div class="slb-name">Giảm Giá Hàng Tiêu Dùng</div>
+                <div class="slb-sub">Consumer goods price drop</div>
+              </div>
+            </div>
+            <div class="slb-rd rd-amber"><span id="rd-price">15</span><span class="rd-unit">%↓</span></div>
+          </div>
+          <div class="slb-track">
+            <span class="sl-b">0%</span>
+            <div class="sl-wrap sw-amber">
+              <input type="range" class="sl-input" id="sl-price" min="0" max="60" step="5" value="15" oninput="onParamChange()"/>
+              <div class="sl-fill sf-amber" id="sf-price"></div>
+            </div>
+            <span class="sl-b">60%</span>
+          </div>
+        </div>
+
+        <div class="sl-block sl-purple">
+          <div class="slb-row">
+            <div class="slb-info">
+              <div class="slb-dot dot-purple"></div>
+              <div>
+                <div class="slb-name">Mức Lương Cơ Sở Ban Đầu</div>
+                <div class="slb-sub">Base V (VND/ngày)</div>
+              </div>
+            </div>
+            <div class="slb-rd rd-purple"><span id="rd-base-v">4000</span><span class="rd-unit">₫</span></div>
+          </div>
+          <div class="slb-track">
+            <span class="sl-b">1K</span>
+            <div class="sl-wrap sw-purple">
+              <input type="range" class="sl-input" id="sl-base-v" min="1000" max="20000" step="500" value="4000" oninput="onParamChange()"/>
+              <div class="sl-fill sf-purple" id="sf-base-v"></div>
+            </div>
+            <span class="sl-b">20K</span>
+          </div>
+        </div>
+
+        <div class="sl-block sl-emerald">
+          <div class="slb-row">
+            <div class="slb-info">
+              <div class="slb-dot dot-emerald"></div>
+              <div>
+                <div class="slb-name">Ngày Lao Động (Giờ)</div>
+                <div class="slb-sub">Working day length</div>
+              </div>
+            </div>
+            <div class="slb-rd rd-emerald"><span id="rd-hours">8</span><span class="rd-unit">giờ</span></div>
+          </div>
+          <div class="slb-track">
+            <span class="sl-b">4h</span>
+            <div class="sl-wrap sw-emerald">
+              <input type="range" class="sl-input" id="sl-hours" min="4" max="16" step="1" value="8" oninput="onParamChange()"/>
+              <div class="sl-fill sf-emerald" id="sf-hours"></div>
+            </div>
+            <span class="sl-b">16h</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Price Matrix Grid -->
+      <div class="price-matrix" id="price-matrix">
+        <div class="pm-title">MA TRẬN GIÁ CẢ <span>Commodity Price Matrix</span></div>
+        <div class="pm-grid" id="pm-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Equation display -->
+      <div class="eq-panel">
+        <div class="eq-title">PHƯƠNG TRÌNH THẶNG DƯ TƯƠNG ĐỐI</div>
+        <div class="eq-rows">
+          <div class="eq-row">
+            <span class="eq-l">V mới</span>
+            <span class="eq-eq">=</span>
+            <span class="neon-amber" id="eq-v-new">3.400 VND</span>
+          </div>
+          <div class="eq-row">
+            <span class="eq-l">m mới</span>
+            <span class="eq-eq">=</span>
+            <span class="neon-emerald" id="eq-m-new">7.600 VND</span>
+          </div>
+          <div class="eq-row eq-row-hl">
+            <span class="eq-l">m' mới</span>
+            <span class="eq-eq">=</span>
+            <span class="neon-emerald" id="eq-mprime-new">223%</span>
+          </div>
+          <div class="eq-row">
+            <span class="eq-l">∆m'</span>
+            <span class="eq-eq">=</span>
+            <span class="neon-cyan" id="eq-delta">+43%</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ═══ CENTER: FLOW ANIMATION + CHART ═══ -->
+    <div class="flow-main" id="flow-main">
+
+      <!-- Header -->
+      <div class="fm-header">
+        <div class="fmh-left">
+          <div class="fmh-eye">CAUSAL CHAIN ANIMATION · REAL-TIME</div>
+          <h2 class="fmh-title">LOGIC TÁC ĐỘNG</h2>
+          <div class="fmh-sub">Dây chuyền nhân quả · Thặng dư tương đối · Relative Surplus Value</div>
+        </div>
+        <div class="fmh-right">
+          <div class="fmh-stat" id="fmh-stat">
+            <div class="fmhs-label">Trạng thái</div>
+            <div class="fmhs-val" id="fmhs-status">CHỜ NÂNG CẤP</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOW STEPS -->
+      <div class="flow-container" id="flow-container">
+
+        <!-- Step 1: Farm → Price Drop -->
+        <div class="flow-step" id="fstep-1" data-step="1">
+          <div class="fs-node" id="fsn-1">
+            <div class="fs-icon-wrap fsi-amber">
+              <span class="fs-icon">🌾</span>
+              <div class="fs-icon-ring"></div>
+            </div>
+            <div class="fs-content">
+              <div class="fs-num">01</div>
+              <div class="fs-title">Công Nghệ Tăng</div>
+              <div class="fs-desc">Giá cả hàng hóa tiêu dùng giảm</div>
+              <div class="fs-metric" id="fsm-1">
+                <span class="fsm-before" id="fsm-1-before">10.000 VND</span>
+                <span class="fsm-arrow fsm-down">↓</span>
+                <span class="fsm-after neon-amber" id="fsm-1-after">—</span>
+              </div>
+            </div>
+            <div class="fs-delta fs-delta-down" id="fsd-1">−15%</div>
+          </div>
+          <!-- Connector -->
+          <div class="flow-connector" id="fconn-1">
+            <div class="fc-line"></div>
+            <div class="fc-arrow">↓</div>
+            <div class="fc-label">Kéo theo</div>
+          </div>
+        </div>
+
+        <!-- Step 2: Cart → V drops -->
+        <div class="flow-step" id="fstep-2" data-step="2">
+          <div class="fs-node" id="fsn-2">
+            <div class="fs-icon-wrap fsi-purple">
+              <span class="fs-icon">🛒</span>
+              <div class="fs-icon-ring"></div>
+            </div>
+            <div class="fs-content">
+              <div class="fs-num">02</div>
+              <div class="fs-title">Giỏ Hàng Rẻ Hơn</div>
+              <div class="fs-desc">Nhu cầu (V) tối thiểu của công nhân giảm</div>
+              <div class="fs-metric" id="fsm-2">
+                <span class="fsm-before" id="fsm-2-before">4.000 VND</span>
+                <span class="fsm-arrow fsm-down">↓</span>
+                <span class="fsm-after neon-purple" id="fsm-2-after">—</span>
+              </div>
+            </div>
+            <div class="fs-delta fs-delta-down" id="fsd-2">−V</div>
+          </div>
+          <div class="flow-connector" id="fconn-2">
+            <div class="fc-line"></div>
+            <div class="fc-arrow">↓</div>
+            <div class="fc-label">Cho phép</div>
+          </div>
+        </div>
+
+        <!-- Step 3: Factory → Wage cut -->
+        <div class="flow-step" id="fstep-3" data-step="3">
+          <div class="fs-node" id="fsn-3">
+            <div class="fs-icon-wrap fsi-rose">
+              <span class="fs-icon">🏭</span>
+              <div class="fs-icon-ring"></div>
+            </div>
+            <div class="fs-content">
+              <div class="fs-num">03</div>
+              <div class="fs-title">Chủ Tư Bản Hành Động</div>
+              <div class="fs-desc">Hạ thấp tiền lương thực tế V' xuống mức V mới</div>
+              <div class="fs-metric" id="fsm-3">
+                <span class="fsm-before" id="fsm-3-before">4.100 VND</span>
+                <span class="fsm-arrow fsm-down">↓</span>
+                <span class="fsm-after neon-rose" id="fsm-3-after">—</span>
+              </div>
+            </div>
+            <div class="fs-delta fs-delta-down" id="fsd-3">−V'</div>
+          </div>
+          <div class="flow-connector" id="fconn-3">
+            <div class="fc-line"></div>
+            <div class="fc-arrow">↓</div>
+            <div class="fc-label">Kết quả</div>
+          </div>
+        </div>
+
+        <!-- Step 4: Money explosion -->
+        <div class="flow-step flow-step-final" id="fstep-4" data-step="4">
+          <div class="fs-node fs-node-final" id="fsn-4">
+            <div class="fs-icon-wrap fsi-emerald fsi-big">
+              <span class="fs-icon fs-icon-big">💰</span>
+              <div class="fs-icon-ring"></div>
+              <div class="fs-icon-ring fs-ring-outer"></div>
+            </div>
+            <div class="fs-content">
+              <div class="fs-num fs-num-final">04</div>
+              <div class="fs-title fs-title-final">QUỸ TÍCH LŨY TĂNG VỌTTTTT</div>
+              <div class="fs-desc">Thặng dư m tăng — Quỹ tích lũy công ty bùng nổ</div>
+              <div class="fs-metric-big" id="fsm-4">
+                <span class="fsm-before-sm" id="fsm-4-before">7.200 VND</span>
+                <div class="fsm-big-arrow" id="fsm-4-arrow">
+                  <svg width="24" height="36" viewBox="0 0 24 36" fill="none">
+                    <path d="M12 34V4M12 4L4 12M12 4l8 8" stroke="var(--emerald-400)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <span class="fsm-after-big neon-emerald" id="fsm-4-after">—</span>
+              </div>
+            </div>
+            <div class="fs-delta fs-delta-up fs-delta-final" id="fsd-4">+m'</div>
+          </div>
+        </div>
+
+      </div><!-- /flow-container -->
+
+      <!-- Bottom: D3 Chart comparing before/after -->
+      <div class="chart-bottom" id="chart-bottom">
+        <div class="cb-header">
+          <div class="cb-title">BIỂU ĐỒ SO SÁNH TRƯỚC / SAU NÂNG CẤP</div>
+          <div class="cb-sub">V, m, m' · Before & After Technology Upgrade</div>
+        </div>
+        <div class="cb-chart-wrap">
+          <svg id="compare-chart"></svg>
+        </div>
+      </div>
+
+    </div><!-- /flow-main -->
+
+    <!-- ═══ RIGHT TERMINAL ═══ -->
+    <aside class="terminal-panel" id="terminal-panel">
+      <div class="terminal-header">
+        <div class="tdots">
+          <span class="tdot tdot-r"></span>
+          <span class="tdot tdot-y"></span>
+          <span class="tdot tdot-g"></span>
+        </div>
+        <div class="term-title-wrap">
+          <div class="term-title">MATRIX_TERMINAL</div>
+          <div class="term-sub">Nhật ký hiệu ứng dây chuyền · Cascade Log</div>
+        </div>
+        <button class="term-clr" id="term-clr">CLR</button>
+      </div>
+      <div class="term-body" id="term-body">
+        <div class="term-output" id="term-output"></div>
+        <div class="term-input-row">
+          <span class="term-prompt">matrix@sim:~$</span>
+          <input type="text" class="term-input" id="term-input" placeholder="nhập lệnh..." autocomplete="off" spellcheck="false"/>
+        </div>
+      </div>
+      <div class="term-stats">
+        <div class="ts-item">
+          <div class="ts-lbl">NĂNG SUẤT</div>
+          <div class="ts-val neon-cyan" id="ts-ns">150%</div>
+        </div>
+        <div class="ts-div"></div>
+        <div class="ts-item">
+          <div class="ts-lbl">V</div>
+          <div class="ts-val neon-amber" id="ts-v">4.000</div>
+        </div>
+        <div class="ts-div"></div>
+        <div class="ts-item">
+          <div class="ts-lbl">m'</div>
+          <div class="ts-val neon-emerald" id="ts-mprime">180%</div>
+        </div>
+      </div>
+      <div class="term-footer">
+        <span class="tf-i"><span class="tfd tfd-cyan"></span>MATRIX SIM</span>
+        <span class="tf-i">TICK <strong id="tf-tick">0</strong></span>
+        <span class="tf-i">GEN <strong id="tf-gen">0</strong></span>
+      </div>
+    </aside>
+
+  </main>
+
+  <div class="toast-layer" id="toast-layer"></div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="matrix.js"></script>
+</body>
+</html>
